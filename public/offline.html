@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Offline · Volunteer Map</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #f8fafc;
+        color: #0f172a;
+        font-family: "Segoe UI", sans-serif;
+      }
+      main {
+        max-width: 28rem;
+        padding: 1.5rem;
+        text-align: center;
+      }
+      img {
+        width: 72px;
+        height: 72px;
+        border-radius: 18px;
+      }
+      h1 {
+        margin: 1rem 0 0.5rem;
+        font-size: 1.5rem;
+      }
+      p {
+        margin: 0;
+        color: #475569;
+        line-height: 1.5;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icon-192.png" alt="" />
+      <h1 id="title">Keine Verbindung</h1>
+      <p id="body">Volunteer Map braucht gerade Internet. Sobald die Verbindung wieder da ist, die Seite neu laden.</p>
+    </main>
+    <script>
+      const copy = {
+        de: ["Keine Verbindung", "Volunteer Map braucht gerade Internet. Sobald die Verbindung wieder da ist, die Seite neu laden."],
+        en: ["No connection", "Volunteer Map needs the internet right now. Reload the page when the connection is back."],
+        es: ["Sin conexión", "Volunteer Map necesita internet ahora. Vuelve a cargar la página cuando haya conexión."],
+        fr: ["Pas de connexion", "Volunteer Map a besoin d’internet. Recharge la page dès que la connexion revient."],
+      };
+      const lang = (navigator.language || "de").slice(0, 2);
+      const text = copy[lang] || copy.de;
+      document.documentElement.lang = copy[lang] ? lang : "de";
+      document.getElementById("title").textContent = text[0];
+      document.getElementById("body").textContent = text[1];
+    </script>
+  </body>
+</html>

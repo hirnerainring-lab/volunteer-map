@@ -1,0 +1,282 @@
+import type { Dictionary } from "@/lib/i18n/get-dictionary";
+
+export const dictionary: Dictionary = {
+  meta: {
+    description:
+      "Carte mondiale des projets de volontariat, des profils et des transmissions durables de projets.",
+  },
+  nav: {
+    map: "Carte",
+    newProject: "Nouveau projet",
+    project: "Projet",
+    profile: "Profil",
+    app: "App",
+    signIn: "Connexion",
+    signOut: "Déconnexion",
+    language: "Langue",
+    appNav: "Navigation de l’app",
+  },
+  footer: {
+    note: "Volunteer Map · Mentions légales",
+    imprint: "Mentions légales",
+    privacy: "Confidentialité",
+    terms: "Conditions d’utilisation",
+    accessibility: "Accessibilité",
+  },
+  home: {
+    title: "Projets dans le monde",
+    intro:
+      "Trouve des projets de volontariat sur la carte, consulte les transmissions et ajoute ton propre projet.",
+    addProject: "Ajouter un projet",
+    loading: "Chargement des projets…",
+    loadError: "Les projets n’ont pas pu être chargés.",
+    permissionHint:
+      "La connexion est correcte. Supabase refuse encore la lecture de la table projects.",
+    permissionSql: "Exécuter une fois dans l’éditeur SQL de Supabase :",
+    empty: "Aucun projet pour l’instant. Crée le premier sous « Nouveau projet ».",
+    mapLoading: "Chargement de la carte…",
+  },
+  map: {
+    privacy:
+      "La carte charge des tuiles OpenStreetMap. Votre adresse IP est transmise au fournisseur de cartes. Les détails figurent dans la",
+    privacyLink: "déclaration de confidentialité",
+    closeNote: "Fermer l’avis",
+    volunteers: "Volontaires :",
+    host: "Organisme :",
+    viewProject: "Voir le projet →",
+    projectFallback: "Projet",
+    active: "Actif",
+    alumni: "Alumni",
+    stayFrom: "à partir du",
+    stayTo: "jusqu’au",
+  },
+  login: {
+    title: "Bienvenue",
+    intro:
+      "Connecte-toi pour créer des projets, tenir ton profil à jour et t’inscrire comme volontaire.",
+    signIn: "Connexion",
+    email: "E-mail",
+    password: "Mot de passe",
+    signingIn: "Connexion…",
+    createAccount: "Créer un compte",
+    name: "Nom",
+    acceptBefore: "J’accepte les",
+    terms: "conditions d’utilisation",
+    acceptMiddle: "et j’ai lu la",
+    privacy: "déclaration de confidentialité",
+    acceptAfter: ".",
+    creating: "Création…",
+    register: "S’inscrire",
+    magicTitle: "Lien magique",
+    magicIntro: "Recevoir plutôt un lien de connexion par e-mail.",
+    sending: "Envoi…",
+    sendLink: "Envoyer le lien",
+    needCredentials: "L’e-mail et le mot de passe sont obligatoires.",
+    needEmail: "Indique une adresse e-mail.",
+    needTerms: "Confirme les conditions d’utilisation et la déclaration de confidentialité.",
+    unconfirmed:
+      "Confirme d’abord le lien dans ton e-mail. Tu pourras ensuite te connecter.",
+    invalidLogin: "L’e-mail ou le mot de passe est incorrect.",
+    accountCreated:
+      "Compte créé. Si la confirmation est active, vérifie ta boîte e-mail.",
+    magicSent: "Lien envoyé. Vérifie ta boîte e-mail.",
+  },
+  profile: {
+    title: "Profil",
+    loading: "Chargement du profil…",
+    signedInAs: "Connecté en tant que",
+    name: "Nom",
+    status: "Statut",
+    active: "Actif",
+    alumni: "Alumni",
+    stayFrom: "Séjour du",
+    stayTo: "Séjour au",
+    phone: "Téléphone",
+    contactEmail: "E-mail de contact",
+    organization: "Organisation porteuse",
+    publish:
+      "Afficher publiquement le téléphone, l’e-mail de contact et l’organisation porteuse sur la carte et la page du projet. Sans ce consentement, ces informations restent privées. Le consentement peut être retiré ici à tout moment.",
+    save: "Enregistrer",
+    saving: "Enregistrement…",
+    saved: "Profil enregistré.",
+    needName: "Indique un nom.",
+    stayOrder: "La fin du séjour précède le début.",
+    needPublicField:
+      "L’affichage public nécessite au moins un téléphone, un e-mail de contact ou une organisation porteuse.",
+    missingColumns:
+      "Le profil est enregistré. Pour l’affichage public, exécute supabase/public-contact.sql dans l’éditeur SQL, puis enregistre à nouveau.",
+  },
+  newProject: {
+    title: "Nouveau projet",
+    intro:
+      "Indique le lieu et les coordonnées pour que le projet apparaisse sur la carte mondiale.",
+    loading: "Chargement du formulaire…",
+    titleLabel: "Titre",
+    category: "Catégorie",
+    categoryPlaceholder: "Éducation, santé, environnement…",
+    description: "Description",
+    city: "Ville ou région",
+    country: "Pays",
+    latitude: "Latitude",
+    longitude: "Longitude",
+    submit: "Créer le projet",
+    saving: "Enregistrement…",
+    invalid: "Le titre, le pays et des coordonnées valides sont obligatoires.",
+    saveFailed: "Le projet n’a pas pu être enregistré.",
+  },
+  project: {
+    title: "Projet",
+    loading: "Chargement du projet…",
+    back: "← Retour à la carte",
+    fallbackCategory: "Projet",
+    coordinates: "Coordonnées",
+    volunteers: "Volontaires",
+    organization: "Organisation porteuse",
+    contact: "Contact",
+    phone: "Téléphone",
+    empty: "Personne n’est encore inscrit.",
+    signInBefore: "Connecte-toi",
+    signInAfter: " pour rejoindre ce projet.",
+    alreadyJoined: "Tu es inscrit à ce projet.",
+    join: "S’inscrire comme volontaire",
+    joining: "Inscription…",
+    missing: "Le projet manque.",
+    already: "Tu es déjà inscrit à ce projet.",
+    volunteerFallback: "Volontaire",
+  },
+  app: {
+    title: "App",
+    heading: "Volunteer Map en application",
+    intro:
+      "La même carte, les mêmes projets et le même profil. Après l’installation, Volunteer Map s’ouvre depuis l’écran d’accueil et occupe l’écran comme une application.",
+    installTitle: "Ajouter à l’écran d’accueil",
+    install: "Installer l’app",
+    installed: "Volunteer Map fonctionne déjà comme application.",
+    accepted: "L’application a été ajoutée à l’écran d’accueil.",
+    dismissed: "L’installation a été annulée.",
+    ios: "Sur iPhone, touche Partager dans Safari, puis « Sur l’écran d’accueil ». Volunteer Map s’ouvre alors comme une application, sans la barre du navigateur.",
+    other:
+      "Dans Chrome ou Edge, ouvre le menu et choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ». Sur Android, l’invite apparaît souvent d’elle-même.",
+    canTitle: "Ce que la version application permet",
+    can: [
+      "Carte, pages projet, connexion et profil comme sur le site",
+      "Icône propre sur l’écran d’accueil",
+      "Navigation en bas sur le téléphone",
+      "Un avis lorsqu’il n’y a pas de connexion internet",
+    ],
+  },
+  notFound: {
+    title: "Page introuvable",
+    body: "Cette route n’existe pas ou le projet a été supprimé.",
+    back: "Vers la carte",
+  },
+  legal: {
+    updated: "12 décembre 2026",
+    country: "Allemagne",
+    imprintTitle: "Mentions légales",
+    imprintHeading: "Informations selon le § 5 DDG",
+    contact: "Contact",
+    email: "E-mail",
+    responsible: "Responsable du contenu",
+    liabilityContent: "Responsabilité pour les contenus",
+    liabilityContentBody:
+      "Les contenus de ce site ont été préparés avec soin. Aucune garantie n’est donnée quant à l’exactitude, l’exhaustivité ou l’actualité des informations de projet saisies par les utilisateurs.",
+    liabilityLinks: "Responsabilité pour les liens",
+    liabilityLinksBody:
+      "Ce site contient des liens vers des pages externes, par exemple OpenStreetMap. Les fournisseurs concernés sont responsables de ces contenus.",
+    asOf: "État",
+    privacyTitle: "Déclaration de confidentialité",
+    privacySections: [
+      {
+        heading: "1. Responsable",
+        body: "David Hirner, Bruch 11a, 83404 Ainring, Allemagne. Contact : hirnerainring@gmail.com.",
+      },
+      {
+        heading: "2. Données traitées",
+        items: [
+          "Données de compte : adresse e-mail, empreinte du mot de passe ou lien de connexion, nom.",
+          "Données de profil : statut, période de séjour, téléphone, e-mail de contact, organisation porteuse.",
+          "Données de projet : titre, lieu, description, coordonnées et affectation des volontaires.",
+          "Données techniques : adresse IP, heure et page demandée dans les journaux du serveur d’hébergement.",
+          "Données de carte : au chargement de la carte, le navigateur demande des tuiles à OpenStreetMap. L’adresse IP est transmise au fournisseur de cartes.",
+        ],
+      },
+      {
+        heading: "3. Finalités et bases juridiques",
+        items: [
+          "Fonctionnement du compte et de la carte des projets : art. 6, par. 1, point b, RGPD.",
+          "Affichage public du nom, du statut et de la période de séjour sur la carte et la page projet : art. 6, par. 1, point b, RGPD, car ces informations font partie de la vue du projet.",
+          "Affichage public du téléphone, de l’e-mail de contact et de l’organisation porteuse uniquement après consentement explicite dans le profil : art. 6, par. 1, point a, RGPD. Le consentement peut être retiré à tout moment dans le profil.",
+          "Sécurité, prévention des abus et fourniture technique : art. 6, par. 1, point f, RGPD.",
+          "Respect d’obligations légales, par exemple accès ou effacement : art. 6, par. 1, point c, RGPD.",
+        ],
+      },
+      {
+        heading: "4. Destinataires et sous-traitance",
+        body: "L’application stocke les données de compte, de profil et de projet chez Supabase. Supabase traite ces données en tant que sous-traitant. Les tuiles de carte viennent d’OpenStreetMap. Aucune transmission à des fins publicitaires n’a lieu.",
+      },
+      {
+        heading: "5. Cookies et stockage dans le navigateur",
+        body: "Pour la connexion, l’application place des cookies de session techniquement nécessaires. Sans ces cookies, la connexion n’est pas possible. La langue choisie est enregistrée dans un cookie nécessaire. Aucun cookie d’analyse ou de publicité n’est utilisé. Un avis sur la carte peut être stocké dans le navigateur afin de ne pas réapparaître à chaque visite. La version application enregistre aussi une page hors ligne pour afficher un avis en cas d’absence de connexion. Ce stockage reste sur l’appareil.",
+      },
+      {
+        heading: "6. Durée de conservation",
+        body: "Les données de compte restent stockées tant que le compte existe. Les coordonnées rendues publiques sont retirées dès que le consentement est retiré. Les données de projet restent tant que le projet figure sur la carte. Les journaux du serveur ne sont conservés que le temps nécessaire à un fonctionnement sûr.",
+      },
+      {
+        heading: "7. Vos droits",
+        body: "Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation du traitement, de portabilité et d’opposition. Vous pouvez retirer un consentement à tout moment pour l’avenir. Vous pouvez aussi introduire une réclamation auprès d’une autorité de protection des données. Les demandes se font à hirnerainring@gmail.com.",
+      },
+      {
+        heading: "8. Obligation de fournir des données",
+        body: "Un compte nécessite une adresse e-mail et un mode de connexion. Téléphone, e-mail de contact et organisation porteuse sont facultatifs. Sans consentement, ces informations ne sont pas affichées publiquement.",
+      },
+    ],
+    termsTitle: "Conditions d’utilisation",
+    termsSections: [
+      {
+        heading: "1. Champ d’application",
+        body: "Ces conditions s’appliquent à l’utilisation de Volunteer Map. En t’inscrivant ou en publiant un projet, tu les acceptes.",
+      },
+      {
+        heading: "2. Objet de la plateforme",
+        body: "La plateforme présente des projets de volontariat sur une carte et permet d’y associer des volontaires. Elle n’est pas un contrat de placement et ne crée pas de relation de travail ou d’envoi.",
+      },
+      {
+        heading: "3. Obligations des utilisateurs",
+        items: [
+          "Les informations doivent être exactes et à jour.",
+          "Seuls les projets pour lesquels une autorisation existe peuvent être publiés.",
+          "Les données personnelles d’autres personnes ne peuvent pas être publiées sans base juridique.",
+          "Les contenus illicites, injurieux ou trompeurs sont interdits.",
+          "Les identifiants d’accès doivent rester confidentiels.",
+        ],
+      },
+      {
+        heading: "4. Informations publiques",
+        body: "Le nom, le statut et la période de séjour peuvent apparaître sur la carte et la page projet. Téléphone, e-mail de contact et organisation porteuse n’apparaissent que si la personne concernée les autorise dans le profil.",
+      },
+      {
+        heading: "5. Contenus et retrait",
+        body: "L’exploitant peut retirer des contenus ou bloquer des comptes en cas de manquement à ces conditions ou au droit applicable. Les signalements vont à hirnerainring@gmail.com.",
+      },
+      {
+        heading: "6. Responsabilité",
+        body: "La plateforme fournit les informations de projet telles qu’elles ont été saisies. Les parties sont responsables des accords entre volontaires, projets et organisations porteuses.",
+      },
+      {
+        heading: "7. Droit applicable",
+        body: "Le droit de la République fédérale d’Allemagne s’applique. Les règles impératives de protection des consommateurs restent inchangées.",
+      },
+    ],
+    accessibilityTitle: "Déclaration d’accessibilité",
+    accessibilityIntro:
+      "Volunteer Map doit pouvoir être utilisé par le plus grand nombre. Les pages sont disponibles en allemand, anglais, espagnol et français, avec des liens et des champs de formulaire accessibles au clavier et un contraste suffisant pour le texte et les boutons.",
+    accessibilityStatus: "État de conformité",
+    accessibilityStatusBody:
+      "La carte utilise Leaflet et OpenStreetMap. Les marqueurs et les commandes de la carte ne sont pas entièrement utilisables avec un lecteur d’écran dans tous les cas. Les informations du projet figurent aussi en texte sur la page projet.",
+    accessibilityReport: "Signaler des obstacles",
+    accessibilityReportBody:
+      "Si tu remarques un obstacle, écris à hirnerainring@gmail.com. Indique la page et le problème.",
+  },
+};

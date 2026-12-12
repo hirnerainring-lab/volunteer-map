@@ -1,0 +1,282 @@
+import type { Dictionary } from "@/lib/i18n/get-dictionary";
+
+export const dictionary: Dictionary = {
+  meta: {
+    description:
+      "Mapa mundial de proyectos de voluntariado, perfiles y traspaso sostenible de proyectos.",
+  },
+  nav: {
+    map: "Mapa",
+    newProject: "Nuevo proyecto",
+    project: "Proyecto",
+    profile: "Perfil",
+    app: "App",
+    signIn: "Iniciar sesión",
+    signOut: "Cerrar sesión",
+    language: "Idioma",
+    appNav: "Navegación de la app",
+  },
+  footer: {
+    note: "Volunteer Map · Información legal",
+    imprint: "Aviso legal",
+    privacy: "Privacidad",
+    terms: "Condiciones de uso",
+    accessibility: "Accesibilidad",
+  },
+  home: {
+    title: "Proyectos en el mundo",
+    intro:
+      "Encuentra proyectos de voluntariado en el mapa, consulta los traspasos y publica tu propio proyecto.",
+    addProject: "Publicar proyecto",
+    loading: "Cargando proyectos…",
+    loadError: "No se pudieron cargar los proyectos.",
+    permissionHint:
+      "El inicio de sesión es correcto. Supabase todavía rechaza la lectura de la tabla projects.",
+    permissionSql: "Ejecuta esto una vez en el editor SQL de Supabase:",
+    empty: "Aún no hay proyectos. Crea el primero en «Nuevo proyecto».",
+    mapLoading: "Cargando el mapa…",
+  },
+  map: {
+    privacy:
+      "El mapa carga teselas de OpenStreetMap. Tu dirección IP se envía al proveedor del mapa. Los detalles están en el",
+    privacyLink: "aviso de privacidad",
+    closeNote: "Cerrar aviso",
+    volunteers: "Voluntarios:",
+    host: "Entidad:",
+    viewProject: "Ver proyecto →",
+    projectFallback: "Proyecto",
+    active: "Activo",
+    alumni: "Alumni",
+    stayFrom: "desde",
+    stayTo: "hasta",
+  },
+  login: {
+    title: "Bienvenida",
+    intro:
+      "Inicia sesión para crear proyectos, cuidar tu perfil y apuntarte como voluntario o voluntaria.",
+    signIn: "Iniciar sesión",
+    email: "Correo",
+    password: "Contraseña",
+    signingIn: "Iniciando sesión…",
+    createAccount: "Crear cuenta",
+    name: "Nombre",
+    acceptBefore: "Acepto las",
+    terms: "condiciones de uso",
+    acceptMiddle: "y he leído el",
+    privacy: "aviso de privacidad",
+    acceptAfter: ".",
+    creating: "Creando…",
+    register: "Registrarse",
+    magicTitle: "Enlace mágico",
+    magicIntro: "Recibir en su lugar un enlace de acceso por correo.",
+    sending: "Enviando…",
+    sendLink: "Enviar enlace",
+    needCredentials: "El correo y la contraseña son obligatorios.",
+    needEmail: "Indica una dirección de correo.",
+    needTerms: "Confirma las condiciones de uso y el aviso de privacidad.",
+    unconfirmed:
+      "Confirma primero el enlace de tu correo. Después podrás iniciar sesión.",
+    invalidLogin: "El correo o la contraseña no son correctos.",
+    accountCreated:
+      "Cuenta creada. Si la confirmación está activa, revisa tu bandeja de correo.",
+    magicSent: "Enlace enviado. Revisa tu bandeja de correo.",
+  },
+  profile: {
+    title: "Perfil",
+    loading: "Cargando perfil…",
+    signedInAs: "Sesión iniciada como",
+    name: "Nombre",
+    status: "Estado",
+    active: "Activo",
+    alumni: "Alumni",
+    stayFrom: "Estancia desde",
+    stayTo: "Estancia hasta",
+    phone: "Teléfono",
+    contactEmail: "Correo de contacto",
+    organization: "Organización responsable",
+    publish:
+      "Mostrar públicamente el teléfono, el correo de contacto y la organización responsable en el mapa y en la página del proyecto. Sin este consentimiento, los datos siguen siendo privados. Puedes retirar el consentimiento aquí en cualquier momento.",
+    save: "Guardar",
+    saving: "Guardando…",
+    saved: "Perfil guardado.",
+    needName: "Indica un nombre.",
+    stayOrder: "El final de la estancia es anterior al inicio.",
+    needPublicField:
+      "Para la publicación hace falta al menos teléfono, correo de contacto u organización responsable.",
+    missingColumns:
+      "El perfil está guardado. Para la publicación, ejecuta supabase/public-contact.sql en el editor SQL y vuelve a guardar.",
+  },
+  newProject: {
+    title: "Nuevo proyecto",
+    intro:
+      "Indica el lugar y las coordenadas para que el proyecto aparezca en el mapa mundial.",
+    loading: "Cargando formulario…",
+    titleLabel: "Título",
+    category: "Categoría",
+    categoryPlaceholder: "Educación, salud, medio ambiente…",
+    description: "Descripción",
+    city: "Ciudad o región",
+    country: "País",
+    latitude: "Latitud",
+    longitude: "Longitud",
+    submit: "Crear proyecto",
+    saving: "Guardando…",
+    invalid: "El título, el país y unas coordenadas válidas son obligatorios.",
+    saveFailed: "No se pudo guardar el proyecto.",
+  },
+  project: {
+    title: "Proyecto",
+    loading: "Cargando proyecto…",
+    back: "← Volver al mapa",
+    fallbackCategory: "Proyecto",
+    coordinates: "Coordenadas",
+    volunteers: "Voluntarios",
+    organization: "Organización responsable",
+    contact: "Contacto",
+    phone: "Teléfono",
+    empty: "Todavía no hay nadie inscrito.",
+    signInBefore: "Inicia sesión",
+    signInAfter: " para unirte a este proyecto.",
+    alreadyJoined: "Estás inscrito en este proyecto.",
+    join: "Inscribirse como voluntario o voluntaria",
+    joining: "Inscribiendo…",
+    missing: "Falta el proyecto.",
+    already: "Ya estás inscrito en este proyecto.",
+    volunteerFallback: "Voluntario/a",
+  },
+  app: {
+    title: "App",
+    heading: "Volunteer Map como app",
+    intro:
+      "El mismo mapa, los mismos proyectos y el mismo perfil. Tras la instalación, Volunteer Map se abre desde la pantalla de inicio y ocupa la pantalla como una app.",
+    installTitle: "Añadir a la pantalla de inicio",
+    install: "Instalar app",
+    installed: "Volunteer Map ya funciona como app.",
+    accepted: "La app se añadió a la pantalla de inicio.",
+    dismissed: "La instalación se canceló.",
+    ios: "En el iPhone, toca Compartir en Safari y después «Añadir a pantalla de inicio». Volunteer Map se abrirá como una app, sin la barra del navegador.",
+    other:
+      "En Chrome o Edge, abre el menú y elige «Instalar app» o «Añadir a la pantalla de inicio». En Android el aviso suele aparecer solo.",
+    canTitle: "Qué puede hacer la versión app",
+    can: [
+      "Mapa, páginas de proyecto, acceso y perfil como en la web",
+      "Icono propio en la pantalla de inicio",
+      "Navegación inferior en el móvil",
+      "Aviso cuando no hay conexión a internet",
+    ],
+  },
+  notFound: {
+    title: "Página no encontrada",
+    body: "Esta ruta no existe o el proyecto fue eliminado.",
+    back: "Ir al mapa",
+  },
+  legal: {
+    updated: "12 de diciembre de 2026",
+    country: "Alemania",
+    imprintTitle: "Aviso legal",
+    imprintHeading: "Información conforme al § 5 DDG",
+    contact: "Contacto",
+    email: "Correo",
+    responsible: "Responsable del contenido",
+    liabilityContent: "Responsabilidad por los contenidos",
+    liabilityContentBody:
+      "Los contenidos de esta página se elaboraron con cuidado. No se garantiza la exactitud, integridad o actualidad de los datos de proyecto que publican las personas usuarias.",
+    liabilityLinks: "Responsabilidad por los enlaces",
+    liabilityLinksBody:
+      "Este sitio contiene enlaces a páginas externas, por ejemplo OpenStreetMap. Sus proveedores son responsables de esos contenidos.",
+    asOf: "Fecha",
+    privacyTitle: "Aviso de privacidad",
+    privacySections: [
+      {
+        heading: "1. Responsable",
+        body: "David Hirner, Bruch 11a, 83404 Ainring, Alemania. Contacto: hirnerainring@gmail.com.",
+      },
+      {
+        heading: "2. Qué datos tratamos",
+        items: [
+          "Datos de cuenta: correo, hash de contraseña o enlace de acceso, nombre.",
+          "Datos de perfil: estado, periodo de estancia, teléfono, correo de contacto, organización responsable.",
+          "Datos de proyecto: título, lugar, descripción, coordenadas y asignación de voluntarios.",
+          "Datos técnicos: dirección IP, hora y página solicitada en los registros del alojamiento.",
+          "Datos del mapa: al cargar el mapa, el navegador pide teselas a OpenStreetMap. La dirección IP se envía al proveedor del mapa.",
+        ],
+      },
+      {
+        heading: "3. Fines y bases jurídicas",
+        items: [
+          "Funcionamiento de la cuenta y del mapa de proyectos: art. 6.1.b RGPD.",
+          "Publicación del nombre, el estado y el periodo de estancia en el mapa y en la página del proyecto: art. 6.1.b RGPD, porque estos datos forman parte de la vista del proyecto.",
+          "Publicación del teléfono, el correo de contacto y la organización responsable solo tras consentimiento expreso en el perfil: art. 6.1.a RGPD. El consentimiento puede retirarse en el perfil en cualquier momento.",
+          "Seguridad, prevención de abusos y prestación técnica: art. 6.1.f RGPD.",
+          "Cumplimiento de obligaciones legales, como acceso o supresión: art. 6.1.c RGPD.",
+        ],
+      },
+      {
+        heading: "4. Destinatarios y encargo de tratamiento",
+        body: "La aplicación guarda los datos de cuenta, perfil y proyecto en Supabase. Supabase trata estos datos como encargado. Las teselas del mapa proceden de OpenStreetMap. No hay cesión con fines publicitarios.",
+      },
+      {
+        heading: "5. Cookies y almacenamiento en el navegador",
+        body: "Para el acceso, la aplicación establece cookies de sesión técnicamente necesarias. Sin estas cookies no es posible iniciar sesión. El idioma elegido se guarda en una cookie necesaria. No se usan cookies de análisis ni de publicidad. Un aviso del mapa puede guardarse en el navegador para que no reaparezca en cada visita. La versión app también guarda una página sin conexión para mostrar un aviso si falta la conexión. Este almacenamiento permanece en el dispositivo.",
+      },
+      {
+        heading: "6. Plazo de conservación",
+        body: "Los datos de cuenta se conservan mientras exista la cuenta. Los datos de contacto publicados se eliminan en cuanto se retira el consentimiento. Los datos de proyecto se conservan mientras el proyecto figure en el mapa. Los registros del servidor se conservan solo el tiempo necesario para un funcionamiento seguro.",
+      },
+      {
+        heading: "7. Tus derechos",
+        body: "Tienes derecho de acceso, rectificación, supresión, limitación del tratamiento, portabilidad y oposición. Puedes retirar el consentimiento en cualquier momento con efectos futuros. También puedes presentar una reclamación ante una autoridad de protección de datos. Las solicitudes se envían a hirnerainring@gmail.com.",
+      },
+      {
+        heading: "8. Obligación de facilitar datos",
+        body: "Para una cuenta hacen falta un correo y un método de acceso. Teléfono, correo de contacto y organización responsable son voluntarios. Sin consentimiento, estos datos no se muestran públicamente.",
+      },
+    ],
+    termsTitle: "Condiciones de uso",
+    termsSections: [
+      {
+        heading: "1. Ámbito",
+        body: "Estas condiciones se aplican al uso de Volunteer Map. Al registrarte o publicar un proyecto, las aceptas.",
+      },
+      {
+        heading: "2. Finalidad de la plataforma",
+        body: "La plataforma muestra proyectos de voluntariado en un mapa y permite asignar voluntarios. No es un contrato de intermediación y no crea una relación laboral ni de envío.",
+      },
+      {
+        heading: "3. Obligaciones de las personas usuarias",
+        items: [
+          "Los datos deben ser veraces y estar actualizados.",
+          "Solo pueden publicarse proyectos para los que exista autorización.",
+          "No pueden publicarse datos personales de otras personas sin base jurídica.",
+          "No se permiten contenidos ilícitos, ofensivos o engañosos.",
+          "Las credenciales de acceso deben mantenerse en secreto.",
+        ],
+      },
+      {
+        heading: "4. Datos públicos",
+        body: "El nombre, el estado y el periodo de estancia pueden aparecer en el mapa y en la página del proyecto. El teléfono, el correo de contacto y la organización responsable solo aparecen si la persona afectada los autoriza en el perfil.",
+      },
+      {
+        heading: "5. Contenidos y retirada",
+        body: "El operador puede retirar contenidos o bloquear cuentas si se incumplen estas condiciones o la ley aplicable. Los avisos se envían a hirnerainring@gmail.com.",
+      },
+      {
+        heading: "6. Responsabilidad",
+        body: "La plataforma ofrece la información del proyecto tal como se introdujo. Las partes son responsables de los acuerdos entre voluntarios, proyectos y organizaciones responsables.",
+      },
+      {
+        heading: "7. Ley aplicable",
+        body: "Se aplica el derecho de la República Federal de Alemania. Las normas imperativas de protección de consumidores no se ven afectadas.",
+      },
+    ],
+    accessibilityTitle: "Declaración de accesibilidad",
+    accessibilityIntro:
+      "Volunteer Map debe poder usarse por el mayor número posible de personas. Las páginas están disponibles en alemán, inglés, español y francés, con enlaces y campos de formulario accesibles con el teclado y contraste de color suficiente para texto y botones.",
+    accessibilityStatus: "Estado de conformidad",
+    accessibilityStatusBody:
+      "El mapa usa Leaflet y OpenStreetMap. Los marcadores y los controles del mapa no son totalmente utilizables con lectores de pantalla en todos los casos. Los datos del proyecto también están como texto en la página del proyecto.",
+    accessibilityReport: "Comunicar barreras",
+    accessibilityReportBody:
+      "Si detectas una barrera, escribe a hirnerainring@gmail.com. Indica la página y el problema.",
+  },
+};
