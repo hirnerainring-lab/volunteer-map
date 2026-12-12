@@ -74,21 +74,31 @@ async function OwnProjects({ locale }: { locale: Locale }) {
 
   const created = await supabase
     .from("projects")
-    .select("id, title, category, city_or_region, country, created_at, created_by")
+    .select("id, title, category, city_or_region, country, created_at, created_by, hidden")
     .eq("created_by", user.id)
     .order("created_at", { ascending: false });
 
-  if (created.error) {
+  const createdRows = created.error?.message.includes("hidden")
+    ? await supabase
+        .from("projects")
+        .select("id, title, category, city_or_region, country, created_at, created_by")
+        .eq("created_by", user.id)
+        .order("created_at", { ascending: false })
+    : created;
+
+  if (createdRows.error) {
     return (
       <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
-        {created.error.message.includes("created_by") || created.error.message.includes("schema cache")
+        {createdRows.error.message.includes("created_by") || createdRows.error.message.includes("schema cache")
           ? dict.myProjects.sql
-          : created.error.message}
+          : createdRows.error.message}
       </p>
     );
   }
 
-  const projects = [...((created.data ?? []) as OwnProject[])];
+  const projects = [...((createdRows.data ?? []) as OwnProject[])].filter(
+    (project) => (project as OwnProject & { hidden?: boolean | null }).hidden !== true,
+  );
   const joinedIds = await loadJoinedProjectIds(supabase, user.id);
   const missingIds = joinedIds.filter((id) => !projects.some((project) => project.id === id));
 
@@ -100,7 +110,11 @@ async function OwnProjects({ locale }: { locale: Locale }) {
       .is("created_by", null);
 
     if (!older.error) {
-      projects.push(...((older.data ?? []) as OwnProject[]));
+      projects.push(
+        ...((older.data ?? []) as OwnProject[]).filter(
+          (project) => (project as OwnProject & { hidden?: boolean | null }).hidden !== true,
+        ),
+      );
     }
   }
 

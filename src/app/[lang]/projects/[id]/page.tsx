@@ -1,7 +1,9 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ConfirmStayForm } from "@/components/ConfirmStayForm";
 import { JoinProjectForm } from "@/components/JoinProjectForm";
+import { ReportForm } from "@/components/ReportForm";
 import { StartChatForm } from "@/components/StartChatForm";
 import { volunteerAccountId } from "@/lib/chat";
 import { LeaveProjectForm } from "@/components/LeaveProjectForm";
@@ -76,6 +78,10 @@ async function ProjectDetail({
   const project = loaded.project;
   const error = loaded.error;
   const reviewsError = loaded.reviewsError;
+  const viewerOrg =
+    typeof user.user_metadata?.organization === "string"
+      ? user.user_metadata.organization.trim().toLowerCase()
+      : "";
 
   if (error) {
     return (
@@ -117,6 +123,12 @@ async function ProjectDetail({
       <p className="text-sm text-slate-500">
         {dict.project.coordinates}: {project.latitude}, {project.longitude}
       </p>
+      <ReportForm
+        targetType="project"
+        targetId={project.id}
+        locale={locale}
+        dict={dict.safety}
+      />
 
       <section className="rounded-xl border border-slate-200 bg-white p-5">
         <h2 className="mb-3 text-lg font-semibold">{dict.project.volunteers}</h2>
@@ -124,9 +136,19 @@ async function ProjectDetail({
           <ul className="divide-y divide-slate-100">
             {project.volunteers.map((v) => {
               const stay = formatStay(v.start_date, v.end_date, locale, dict.map);
+              const accountId = volunteerAccountId(v);
+              const volunteerOrg = (v.organization ?? "").trim().toLowerCase();
+              const viewerIsMember = (project.volunteers ?? []).some(
+                (volunteer) => volunteerAccountId(volunteer) === user.id,
+              );
+              const canConfirm =
+                accountId !== user.id &&
+                (project.created_by === user.id ||
+                  (!project.created_by && viewerIsMember) ||
+                  (viewerOrg !== "" && volunteerOrg !== "" && viewerOrg === volunteerOrg));
               return (
                 <li key={v.id} className="py-3 text-sm">
-                  {volunteerAccountId(v) !== user.id ? (
+                  {accountId !== user.id ? (
                     <StartChatForm
                       recipientId={volunteerAccountId(v)}
                       locale={locale}
@@ -147,6 +169,29 @@ async function ProjectDetail({
                       </span>
                     </div>
                   )}
+                  <p className="mt-1 text-slate-600">
+                    {v.confirmed_at ? dict.safety.stayConfirmed : dict.safety.stayOwn}
+                  </p>
+                  {canConfirm ? (
+                    <ConfirmStayForm
+                      volunteerId={v.id}
+                      projectId={project.id}
+                      locale={locale}
+                      confirmed={Boolean(v.confirmed_at)}
+                      confirmLabel={dict.safety.confirmStay}
+                      revokeLabel={dict.safety.revokeStay}
+                    />
+                  ) : null}
+                  {accountId !== user.id ? (
+                    <div className="mt-2">
+                      <ReportForm
+                        targetType="volunteer"
+                        targetId={v.id}
+                        locale={locale}
+                        dict={dict.safety}
+                      />
+                    </div>
+                  ) : null}
                   {v.contact_public ? (
                     <div className="mt-1 space-y-0.5 text-slate-600">
                       {v.organization ? (
@@ -199,7 +244,13 @@ async function ProjectDetail({
           </p>
         ) : (
           <div className="mt-3">
-            <ReviewList reviews={project.reviews ?? []} locale={locale} dict={dict.project} />
+            <ReviewList
+              reviews={project.reviews ?? []}
+              locale={locale}
+              dict={dict.project}
+              safety={dict.safety}
+              viewerId={user.id}
+            />
           </div>
         )}
         <ReviewSection

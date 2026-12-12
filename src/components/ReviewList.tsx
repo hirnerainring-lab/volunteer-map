@@ -1,3 +1,4 @@
+import { ReportForm } from "@/components/ReportForm";
 import type { Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { ProjectReview } from "@/lib/types";
@@ -24,10 +25,14 @@ export function ReviewList({
   reviews,
   locale,
   dict,
+  safety,
+  viewerId,
 }: {
   reviews: ProjectReview[];
   locale: Locale;
   dict: Dictionary["project"];
+  safety?: Dictionary["safety"];
+  viewerId?: string;
 }) {
   if (reviews.length === 0) {
     return <p className="text-sm text-slate-500">{dict.reviewsEmpty}</p>;
@@ -53,6 +58,16 @@ export function ReviewList({
               year: "numeric",
             }).format(new Date(review.created_at))}
           </p>
+          {safety && viewerId && review.user_id !== viewerId ? (
+            <div className="mt-2">
+              <ReportForm
+                targetType="review"
+                targetId={review.id}
+                locale={locale}
+                dict={safety}
+              />
+            </div>
+          ) : null}
         </li>
       ))}
     </ul>

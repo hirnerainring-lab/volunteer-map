@@ -19,6 +19,15 @@ function missingChat(message: string) {
   );
 }
 
+async function isBlocked(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  otherId: string,
+) {
+  const result = await supabase.rpc("chat_is_blocked", { other: otherId });
+  if (result.error) return false;
+  return result.data === true;
+}
+
 async function requireUser(formData: FormData) {
   const locale = await localeFromRequest(formData);
   const dict = dictionaryFor(locale);
@@ -40,6 +49,10 @@ export async function startChat(
 
   if (!recipientId || recipientId === user.id) {
     return { error: dict.chat.cannotMessage };
+  }
+
+  if (await isBlocked(supabase, recipientId)) {
+    return { error: dict.chat.blocked };
   }
 
   const pair = orderedPair(user.id, recipientId);
@@ -139,6 +152,20 @@ export async function sendChatMessage(
     return { error: dict.chat.missing };
   }
 
+  if (await isBlocked(supabase, otherParticipant(thread, user.id))) {
+    return { error: dict.chat.blocked };
+  }
+
+  const since = new Date(Date.now() - 60_000).toISOString();
+  const recent = await supabase
+    .from("chat_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("sender_id", user.id)
+    .gte("created_at", since);
+  if ((recent.count ?? 0) >= 8) {
+    return { error: dict.chat.rateLimited };
+  }
+
   const { error } = await supabase.from("chat_messages").insert({
     thread_id: threadId,
     sender_id: user.id,
@@ -146,6 +173,7 @@ export async function sendChatMessage(
   });
 
   if (error) {
+    if (error.message.includes("chat rate limited")) return { error: dict.chat.rateLimited };
     return { error: missingChat(error.message) ? dict.chat.sql : error.message };
   }
 

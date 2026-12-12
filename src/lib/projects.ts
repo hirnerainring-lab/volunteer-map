@@ -7,11 +7,13 @@ import type { Project, ProjectReview, Volunteer } from "@/lib/types";
 const PROJECT_COLUMNS =
   "id, title, category, description, city_or_region, country, latitude, longitude, created_at";
 
+const PROJECT_OWNER_COLUMNS = `${PROJECT_COLUMNS}, created_by, hidden`;
+
 const VOLUNTEER_COLUMNS =
   "id, project_id, user_id, full_name, status, start_date, end_date";
 
 const VOLUNTEER_PUBLIC_COLUMNS =
-  `${VOLUNTEER_COLUMNS}, email, phone, organization, contact_public`;
+  `${VOLUNTEER_COLUMNS}, email, phone, organization, contact_public, confirmed_at`;
 
 const VOLUNTEER_LEGACY_COLUMNS =
   "id, project_id, full_name, status, start_date, end_date";
@@ -29,6 +31,15 @@ async function loadVolunteers(
 
   if (!publicResult.error) {
     return { volunteers: (publicResult.data ?? []) as Volunteer[], error: null };
+  }
+
+  const publicWithoutConfirm = await supabase
+    .from("volunteers")
+    .select(`${VOLUNTEER_COLUMNS}, email, phone, organization, contact_public`)
+    .in("project_id", projectIds);
+
+  if (!publicWithoutConfirm.error) {
+    return { volunteers: (publicWithoutConfirm.data ?? []) as Volunteer[], error: null };
   }
 
   const { data, error } = await supabase
@@ -52,6 +63,19 @@ async function loadVolunteers(
 async function loadReviews(supabase: SupabaseClient, projectIds: string[]) {
   if (projectIds.length === 0) {
     return { reviews: [] as ProjectReview[], error: null as string | null };
+  }
+
+  const withHidden = await supabase
+    .from("project_reviews")
+    .select("id, project_id, user_id, rating, comment, created_at, hidden")
+    .in("project_id", projectIds)
+    .order("created_at", { ascending: false });
+
+  if (!withHidden.error) {
+    const reviews = ((withHidden.data ?? []) as Array<ProjectReview & { hidden?: boolean | null }>).filter(
+      (review) => review.hidden !== true,
+    );
+    return { reviews, error: null };
   }
 
   const { data, error } = await supabase
@@ -118,16 +142,20 @@ export async function queryProjects(supabase: SupabaseClient): Promise<{
   projects: Project[];
   error: string | null;
 }> {
-  const { data, error } = await supabase
+  const owned = await supabase
     .from("projects")
-    .select(PROJECT_COLUMNS)
+    .select(PROJECT_OWNER_COLUMNS)
     .order("created_at", { ascending: false });
 
-  if (error) {
-    return { projects: [], error: error.message };
+  const loaded = owned.error
+    ? await supabase.from("projects").select(PROJECT_COLUMNS).order("created_at", { ascending: false })
+    : owned;
+
+  if (loaded.error) {
+    return { projects: [], error: loaded.error.message };
   }
 
-  const projects = (data ?? []) as Project[];
+  const projects = ((loaded.data ?? []) as Project[]).filter((project) => project.hidden !== true);
   const volunteers = await loadVolunteers(
     supabase,
     projects.map((project) => project.id),
@@ -202,17 +230,22 @@ export async function queryProjectById(
   error: string | null;
   reviewsError: string | null;
 }> {
-  const { data, error } = await supabase
+  const owned = await supabase
     .from("projects")
-    .select(PROJECT_COLUMNS)
+    .select(PROJECT_OWNER_COLUMNS)
     .eq("id", id)
     .maybeSingle();
 
-  if (error) {
-    return { project: null, error: error.message, reviewsError: null };
+  const loaded = owned.error
+    ? await supabase.from("projects").select(PROJECT_COLUMNS).eq("id", id).maybeSingle()
+    : owned;
+
+  if (loaded.error) {
+    return { project: null, error: loaded.error.message, reviewsError: null };
   }
 
-  if (!data) {
+  const data = loaded.data as Project | null;
+  if (!data || data.hidden === true) {
     return { project: null, error: null, reviewsError: null };
   }
 

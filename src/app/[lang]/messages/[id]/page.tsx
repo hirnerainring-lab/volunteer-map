@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { BlockUserForm } from "@/components/BlockUserForm";
 import { ChatAvatar } from "@/components/ChatAvatar";
 import { ChatComposer } from "@/components/ChatComposer";
+import { ReportForm } from "@/components/ReportForm";
 import { ChatInbox } from "@/components/ChatInbox";
 import { ChatRefresh } from "@/components/ChatRefresh";
 import { ChatScroll } from "@/components/ChatScroll";
@@ -115,6 +117,9 @@ async function ThreadContent({
   const names = await loadVolunteerNames(supabase, [otherId]);
   const name = names.get(otherId) || dict.project.volunteerFallback;
   const messages = (messagesResult.data ?? []) as ChatMessage[];
+  const blockedResult = await supabase.rpc("chat_is_blocked", { other: otherId });
+  const blocked = blockedResult.data === true;
+  const lastOther = [...messages].reverse().find((message) => message.sender_id !== user.id);
   const inbox = await loadChatInbox(locale, dict);
 
   return (
@@ -142,27 +147,38 @@ async function ThreadContent({
         />
       </aside>
       <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#efeae2]">
-        <header className="flex items-center gap-3 border-b border-slate-200 bg-[#f0f2f5] px-3 py-2.5">
-          <Link
-            href={localePath(locale, "/messages")}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-700 hover:bg-white md:hidden"
-            aria-label={dict.chat.back}
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-              <path
-                d="M15 5 8 12l7 7"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
-          <ChatAvatar name={name} size="sm" />
-          <div className="min-w-0">
-            <h1 className="truncate text-base font-semibold text-slate-900">{name}</h1>
-            <p className="truncate text-xs text-slate-500">{dict.chat.privateNote}</p>
+        <header className="border-b border-slate-200 bg-[#f0f2f5] px-3 py-2.5">
+          <div className="flex items-center gap-3">
+            <Link
+              href={localePath(locale, "/messages")}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-slate-700 hover:bg-white md:hidden"
+              aria-label={dict.chat.back}
+            >
+              <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+                <path
+                  d="M15 5 8 12l7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </Link>
+            <ChatAvatar name={name} size="sm" />
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate text-base font-semibold text-slate-900">{name}</h1>
+              <p className="text-xs leading-4 text-slate-500">{dict.chat.privateNote}</p>
+            </div>
+            <BlockUserForm blockedId={otherId} locale={locale} label={dict.safety.block} />
+          </div>
+          <div className="mt-1">
+            <ReportForm
+              targetType={lastOther ? "message" : "volunteer"}
+              targetId={lastOther?.id ?? otherId}
+              locale={locale}
+              dict={dict.safety}
+            />
           </div>
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4 sm:px-8">
@@ -214,7 +230,13 @@ async function ThreadContent({
           )}
           <ChatScroll count={messages.length} />
         </div>
-        <ChatComposer threadId={thread.id} locale={locale} dict={dict.chat} />
+        {blocked ? (
+          <p className="border-t border-slate-200 bg-[#f0f2f5] px-4 py-3 text-sm text-slate-700">
+            {dict.chat.blocked}
+          </p>
+        ) : (
+          <ChatComposer threadId={thread.id} locale={locale} dict={dict.chat} />
+        )}
       </section>
     </div>
   );

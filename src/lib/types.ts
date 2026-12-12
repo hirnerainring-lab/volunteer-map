@@ -12,6 +12,7 @@ export type Volunteer = {
   phone?: string | null;
   organization?: string | null;
   contact_public?: boolean | null;
+  confirmed_at?: string | null;
 };
 
 export type ProjectReview = {
@@ -34,6 +35,8 @@ export type Project = {
   latitude: number;
   longitude: number;
   created_at?: string;
+  created_by?: string | null;
+  hidden?: boolean | null;
   volunteers?: Volunteer[];
   reviews?: ProjectReview[];
   ratingAverage?: number | null;
