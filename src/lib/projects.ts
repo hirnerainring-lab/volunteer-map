@@ -74,6 +74,41 @@ export async function queryProjects(supabase: SupabaseClient): Promise<{
   };
 }
 
+const POINT_COLUMNS = "id, latitude, longitude";
+
+export async function getProjectPoints(): Promise<{
+  projects: Project[];
+  error: string | null;
+}> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("projects");
+
+  const { data, error } = await createPublicClient()
+    .from("projects")
+    .select(POINT_COLUMNS);
+
+  if (error) {
+    return { projects: [], error: error.message };
+  }
+
+  const projects = ((data ?? []) as Pick<Project, "id" | "latitude" | "longitude">[]).map(
+    (point) => ({
+      id: point.id,
+      title: "",
+      category: "",
+      description: "",
+      city_or_region: "",
+      country: "",
+      latitude: point.latitude,
+      longitude: point.longitude,
+      volunteers: [],
+    }),
+  );
+
+  return { projects, error: null };
+}
+
 export async function getProjects(): Promise<{
   projects: Project[];
   error: string | null;

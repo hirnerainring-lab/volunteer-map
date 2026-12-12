@@ -6,7 +6,7 @@ import { applyOwnStay, formatStay } from "@/lib/dates";
 import { localePath } from "@/lib/i18n/config";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
 import { dictionaryFor } from "@/lib/i18n/get-dictionary";
-import { getProjectById, queryProjectById } from "@/lib/projects";
+import { queryProjectById } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata({
@@ -46,14 +46,31 @@ async function ProjectDetail({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const loaded = user
-    ? await queryProjectById(supabase, id)
-    : await getProjectById(id);
+  if (!user) {
+    return (
+      <div className="space-y-4">
+        <p>
+          <Link href={localePath(locale, "/")} className="text-sm text-emerald-700 hover:underline">
+            {dict.project.back}
+          </Link>
+        </p>
+        <p className="text-slate-700">{dict.project.detailsLocked}</p>
+        <Link
+          href={localePath(locale, "/login")}
+          className="inline-flex rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+        >
+          {dict.project.signInForDetails}
+        </Link>
+      </div>
+    );
+  }
+
+  const loaded = await queryProjectById(supabase, id);
   const stayStart =
     typeof user?.user_metadata?.stay_start === "string" ? user.user_metadata.stay_start : "";
   const stayEnd =
     typeof user?.user_metadata?.stay_end === "string" ? user.user_metadata.stay_end : "";
-  const project = user && loaded.project
+  const project = loaded.project
     ? applyOwnStay([loaded.project], user.id, stayStart, stayEnd)[0]
     : loaded.project;
   const error = loaded.error;

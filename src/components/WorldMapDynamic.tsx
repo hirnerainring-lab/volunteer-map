@@ -19,16 +19,23 @@ export default function WorldMapDynamic({
   locale,
   copy,
   loadingLabel,
+  detailsVisible,
 }: {
   projects: Project[];
   locale: Locale;
   copy: Dictionary["map"];
   loadingLabel: string;
+  detailsVisible: boolean;
 }) {
   return (
     <div>
       <span className="sr-only">{loadingLabel}</span>
-      <WorldMap projects={projects} locale={locale} copy={copy} />
+      <WorldMap
+        projects={projects}
+        locale={locale}
+        copy={copy}
+        detailsVisible={detailsVisible}
+      />
     </div>
   );
 }

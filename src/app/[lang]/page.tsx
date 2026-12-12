@@ -6,7 +6,7 @@ import { applyOwnStay } from "@/lib/dates";
 import { hasLocale, localePath, type Locale } from "@/lib/i18n/config";
 import { dictionaryFor } from "@/lib/i18n/get-dictionary";
 import { notFound } from "next/navigation";
-import { getProjects, queryProjects } from "@/lib/projects";
+import { getProjectPoints, queryProjects } from "@/lib/projects";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function Home({ params }: PageProps<"/[lang]">) {
@@ -50,7 +50,7 @@ async function MapSection({ locale }: { locale: Locale }) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const loaded = user ? await queryProjects(supabase) : await getProjects();
+  const loaded = user ? await queryProjects(supabase) : await getProjectPoints();
   const stayStart =
     typeof user?.user_metadata?.stay_start === "string" ? user.user_metadata.stay_start : "";
   const stayEnd =
@@ -72,7 +72,7 @@ async function MapSection({ locale }: { locale: Locale }) {
             <p className="mt-2 text-amber-800">
               {dict.home.permissionSql}{" "}
               <code className="rounded bg-white px-1">
-                grant select on table public.projects, public.volunteers to anon, authenticated;
+                supabase/map-points.sql
               </code>
             </p>
           ) : null}
@@ -94,6 +94,7 @@ async function MapSection({ locale }: { locale: Locale }) {
         locale={locale}
         copy={dict.map}
         loadingLabel={dict.home.mapLoading}
+        detailsVisible={Boolean(user)}
       />
     </div>
   );

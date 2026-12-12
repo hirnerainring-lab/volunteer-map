@@ -23,6 +23,37 @@ body {
   z-index: 0;
 }
 
+.leaflet-div-icon.vm-pin {
+  background: transparent;
+  border: 0;
+}
+
+.vm-pin-shape {
+  position: relative;
+  display: block;
+  width: 28px;
+  height: 28px;
+  margin: 2px auto 0;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--pin);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.24);
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+
+.vm-pin-dot {
+  position: absolute;
+  inset: 7px;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.leaflet-marker-icon.vm-pin:hover .vm-pin-shape,
+.leaflet-marker-icon.vm-pin:focus-visible .vm-pin-shape {
+  transform: rotate(-45deg) scale(1.08);
+}
+
 @media (display-mode: standalone) {
   body {
     overscroll-behavior-y: none;

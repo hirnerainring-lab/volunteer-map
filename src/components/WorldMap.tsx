@@ -9,15 +9,31 @@ import type { Dictionary } from "@/lib/i18n/get-dictionary";
 import type { Project } from "@/lib/types";
 
 type MapCopy = Dictionary["map"];
+type MarkerTone = "current" | "alumni" | "neutral";
 
-const markerIcon = new L.Icon({
-  iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-  iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-  shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-});
+const markerColors: Record<MarkerTone, string> = {
+  current: "#059669",
+  alumni: "#c2410c",
+  neutral: "#0f766e",
+};
+
+function markerTone(project: Project, detailsVisible: boolean): MarkerTone {
+  if (!detailsVisible) return "neutral";
+  const volunteers = project.volunteers ?? [];
+  if (volunteers.some((volunteer) => volunteer.status !== "alumni")) return "current";
+  if (volunteers.length > 0) return "alumni";
+  return "neutral";
+}
+
+function createMarkerIcon(tone: MarkerTone) {
+  return L.divIcon({
+    className: "vm-pin",
+    iconSize: [32, 40],
+    iconAnchor: [16, 38],
+    popupAnchor: [0, -34],
+    html: `<span class="vm-pin-shape" style="--pin:${markerColors[tone]}"><span class="vm-pin-dot"></span></span>`,
+  });
+}
 
 function escapeHtml(value: string) {
   return value
@@ -27,7 +43,19 @@ function escapeHtml(value: string) {
     .replaceAll('"', "&quot;");
 }
 
-function popupHtml(project: Project, locale: Locale, copy: MapCopy) {
+function popupHtml(
+  project: Project,
+  locale: Locale,
+  copy: MapCopy,
+  detailsVisible: boolean,
+) {
+  if (!detailsVisible) {
+    return `<div style="min-width:180px">
+      <p style="margin:0 0 12px;font-size:13px;color:#334155">${escapeHtml(copy.detailsLocked)}</p>
+      <a href="${localePath(locale, "/login")}" style="display:block;background:#0f172a;color:#fff;text-align:center;border-radius:4px;padding:6px 12px;font-size:12px;text-decoration:none">${escapeHtml(copy.signInForDetails)}</a>
+    </div>`;
+  }
+
   const place = [project.city_or_region, project.country].filter(Boolean).join(", ");
   const volunteers =
     project.volunteers && project.volunteers.length > 0
@@ -71,14 +99,27 @@ function placeMarkers(
   projects: Project[],
   locale: Locale,
   copy: MapCopy,
+  detailsVisible: boolean,
 ) {
   group.clearLayers();
   for (const project of projects) {
     if (!Number.isFinite(project.latitude) || !Number.isFinite(project.longitude)) {
       continue;
     }
-    L.marker([project.latitude, project.longitude], { icon: markerIcon })
-      .bindPopup(popupHtml(project, locale, copy))
+    const tone = markerTone(project, detailsVisible);
+    const label =
+      tone === "current"
+        ? copy.legendCurrent
+        : tone === "alumni"
+          ? copy.legendAlumni
+          : copy.projectFallback;
+    L.marker([project.latitude, project.longitude], {
+      icon: createMarkerIcon(tone),
+      title: label,
+      alt: label,
+      keyboard: true,
+    })
+      .bindPopup(popupHtml(project, locale, copy, detailsVisible))
       .addTo(group);
   }
 }
@@ -87,10 +128,12 @@ export default function WorldMap({
   projects,
   locale,
   copy,
+  detailsVisible,
 }: {
   projects: Project[];
   locale: Locale;
   copy: MapCopy;
+  detailsVisible: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -98,9 +141,11 @@ export default function WorldMap({
   const projectsRef = useRef(projects);
   const localeRef = useRef(locale);
   const copyRef = useRef(copy);
+  const detailsVisibleRef = useRef(detailsVisible);
   projectsRef.current = projects;
   localeRef.current = locale;
   copyRef.current = copy;
+  detailsVisibleRef.current = detailsVisible;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -122,7 +167,13 @@ export default function WorldMap({
     }).addTo(map);
 
     const markers = L.layerGroup().addTo(map);
-    placeMarkers(markers, projectsRef.current, localeRef.current, copyRef.current);
+    placeMarkers(
+      markers,
+      projectsRef.current,
+      localeRef.current,
+      copyRef.current,
+      detailsVisibleRef.current,
+    );
     mapRef.current = map;
     markersRef.current = markers;
     requestAnimationFrame(() => map.invalidateSize());
@@ -139,12 +190,26 @@ export default function WorldMap({
 
   useEffect(() => {
     if (!markersRef.current) return;
-    placeMarkers(markersRef.current, projects, locale, copy);
-  }, [projects, locale, copy]);
+    placeMarkers(markersRef.current, projects, locale, copy, detailsVisible);
+  }, [projects, locale, copy, detailsVisible]);
 
   return (
-    <div className="z-0 h-[38vh] w-full overflow-hidden rounded-xl border border-slate-200 shadow-md md:h-[70vh]">
-      <div ref={containerRef} className="h-full w-full" />
+    <div className="space-y-2">
+      {detailsVisible ? (
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-600">
+          <li className="flex items-center gap-2">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-600" aria-hidden="true" />
+            {copy.legendCurrent}
+          </li>
+          <li className="flex items-center gap-2">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-orange-700" aria-hidden="true" />
+            {copy.legendAlumni}
+          </li>
+        </ul>
+      ) : null}
+      <div className="z-0 h-[38vh] w-full overflow-hidden rounded-xl border border-slate-200 shadow-md md:h-[70vh]">
+        <div ref={containerRef} className="h-full w-full" />
+      </div>
     </div>
   );
 }
