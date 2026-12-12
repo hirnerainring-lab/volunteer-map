@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { MapPrivacyNote } from "@/components/MapPrivacyNote";
 import WorldMapDynamic from "@/components/WorldMapDynamic";
-import { applyOwnStay } from "@/lib/dates";
 import { hasLocale, localePath, type Locale } from "@/lib/i18n/config";
 import { dictionaryFor } from "@/lib/i18n/get-dictionary";
 import { notFound } from "next/navigation";
@@ -51,13 +50,7 @@ async function MapSection({ locale }: { locale: Locale }) {
     data: { user },
   } = await supabase.auth.getUser();
   const loaded = user ? await queryProjects(supabase) : await getProjectPoints();
-  const stayStart =
-    typeof user?.user_metadata?.stay_start === "string" ? user.user_metadata.stay_start : "";
-  const stayEnd =
-    typeof user?.user_metadata?.stay_end === "string" ? user.user_metadata.stay_end : "";
-  const projects = user
-    ? applyOwnStay(loaded.projects, user.id, stayStart, stayEnd)
-    : loaded.projects;
+  const projects = loaded.projects;
   const error = loaded.error;
 
   return (

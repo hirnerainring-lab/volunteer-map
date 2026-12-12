@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { ProfileForm } from "@/components/ProfileForm";
+import { statusFromStay } from "@/lib/dates";
 import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
@@ -50,7 +51,7 @@ async function ProfileContent({ locale }: { locale: Locale }) {
       profile={{
         id: user.id,
         full_name: text(metadata.full_name),
-        status: metadata.status === "alumni" ? "alumni" : "active",
+        status: statusFromStay(text(metadata.stay_start), text(metadata.stay_end)),
         stay_start: text(metadata.stay_start),
         stay_end: text(metadata.stay_end),
         phone: text(metadata.phone),

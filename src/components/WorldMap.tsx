@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
+import { translateCategory } from "@/lib/categories";
 import { formatStay } from "@/lib/dates";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import type { Dictionary } from "@/lib/i18n/get-dictionary";
@@ -86,10 +87,15 @@ function popupHtml(
       : "";
 
   return `<div style="min-width:200px">
-    <span style="display:inline-block;background:#ecfdf5;color:#047857;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">${escapeHtml(project.category || copy.projectFallback)}</span>
+    <span style="display:inline-block;background:#ecfdf5;color:#047857;border-radius:4px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase">${escapeHtml(translateCategory(project.category, locale) || copy.projectFallback)}</span>
     <h3 style="margin:4px 0 0;font-size:16px">${escapeHtml(project.title)}</h3>
     <p style="margin:0 0 8px;font-size:12px;color:#475569">${escapeHtml(place)}</p>
     ${volunteers}
+    ${
+      project.ratingCount
+        ? `<p style="margin:8px 0 0;font-size:12px;color:#475569">${escapeHtml(copy.rating)} ${project.ratingAverage?.toFixed(1)} · ${project.ratingCount}</p>`
+        : ""
+    }
     <a href="${localePath(locale, `/projects/${encodeURIComponent(project.id)}`)}" style="display:block;margin-top:12px;background:#0f172a;color:#fff;text-align:center;border-radius:4px;padding:6px 12px;font-size:12px;text-decoration:none">${escapeHtml(copy.viewProject)}</a>
   </div>`;
 }
@@ -107,20 +113,28 @@ function placeMarkers(
       continue;
     }
     const tone = markerTone(project, detailsVisible);
-    const label =
+    const statusLabel =
       tone === "current"
         ? copy.legendCurrent
         : tone === "alumni"
           ? copy.legendAlumni
           : copy.projectFallback;
-    L.marker([project.latitude, project.longitude], {
+    const projectName = detailsVisible ? project.title.trim() : "";
+    const label = projectName || statusLabel;
+    const marker = L.marker([project.latitude, project.longitude], {
       icon: createMarkerIcon(tone),
       title: label,
       alt: label,
       keyboard: true,
-    })
-      .bindPopup(popupHtml(project, locale, copy, detailsVisible))
-      .addTo(group);
+    });
+    if (projectName) {
+      marker.bindTooltip(escapeHtml(projectName), {
+        direction: "top",
+        offset: [0, -34],
+        opacity: 0.96,
+      });
+    }
+    marker.bindPopup(popupHtml(project, locale, copy, detailsVisible)).addTo(group);
   }
 }
 

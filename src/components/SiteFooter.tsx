@@ -18,7 +18,7 @@ export function SiteFooter({
   ];
 
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white pb-16 md:pb-0">
+    <footer data-site-footer className="mt-auto border-t border-slate-200 bg-white pb-16 md:pb-0">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-5 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
         <p>{dict.footer.note}</p>
         <nav className="flex flex-wrap gap-x-4 gap-y-2">

@@ -66,7 +66,7 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col bg-slate-50 font-sans text-slate-900">
         <ServiceWorkerRegister />
         <SiteHeader locale={lang} dict={dict} />
-        <div className="flex flex-1 flex-col">{children}</div>
+        <div data-app-main className="flex flex-1 flex-col">{children}</div>
         <SiteFooter locale={lang} dict={dict} />
         <Suspense fallback={null}>
           <AppTabBar
@@ -74,6 +74,7 @@ export default async function RootLayout({
             labels={{
               map: dict.nav.map,
               project: dict.nav.project,
+              chat: dict.nav.chat,
               profile: dict.nav.profile,
               app: dict.nav.app,
               appNav: dict.nav.appNav,

@@ -22,6 +22,25 @@ export function applyOwnStay(
   }));
 }
 
+export function todayIso() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+}
+
+export function statusFromStay(
+  start: string | null | undefined,
+  end: string | null | undefined,
+  today = todayIso(),
+): "active" | "alumni" {
+  const endDate = end?.slice(0, 10) ?? "";
+  if (endDate && endDate < today) return "alumni";
+  return "active";
+}
+
 export function formatStay(
   start: string | null | undefined,
   end: string | null | undefined,

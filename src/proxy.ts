@@ -50,8 +50,17 @@ async function withSession(request: NextRequest, lang?: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const hasAuthReturn =
+    request.nextUrl.searchParams.has("code") ||
+    request.nextUrl.searchParams.has("token_hash");
 
-  if (isStaticPath(pathname)) {
+  if (hasAuthReturn && !pathname.startsWith("/auth/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/callback";
+    return NextResponse.redirect(url);
+  }
+
+  if (isStaticPath(pathname) || pathname.startsWith("/api/")) {
     return withSession(request);
   }
 

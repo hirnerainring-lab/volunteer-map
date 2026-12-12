@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { NewProjectForm } from "@/components/NewProjectForm";
+import { NewProjectForm, type ProjectTitleSuggestion } from "@/components/NewProjectForm";
+import { countryNames } from "@/lib/countries";
 import { localePath } from "@/lib/i18n/config";
 import { notFound } from "next/navigation";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
@@ -40,5 +41,17 @@ async function GuardedForm({ locale }: { locale: Locale }) {
     redirect(localePath(locale, "/login"));
   }
 
-  return <NewProjectForm locale={locale} dict={dict.newProject} />;
+  const { data } = await supabase
+    .from("projects")
+    .select("id, title, city_or_region, country")
+    .order("title");
+
+  return (
+    <NewProjectForm
+      locale={locale}
+      dict={dict.newProject}
+      countries={countryNames(locale)}
+      suggestions={(data ?? []) as ProjectTitleSuggestion[]}
+    />
+  );
 }

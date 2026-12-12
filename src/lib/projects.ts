@@ -1,16 +1,20 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createPublicClient } from "@/lib/supabase/public";
-import type { Project, Volunteer } from "@/lib/types";
+import { statusFromStay } from "@/lib/dates";
+import type { Project, ProjectReview, Volunteer } from "@/lib/types";
 
 const PROJECT_COLUMNS =
   "id, title, category, description, city_or_region, country, latitude, longitude, created_at";
 
 const VOLUNTEER_COLUMNS =
-  "id, project_id, full_name, status, start_date, end_date";
+  "id, project_id, user_id, full_name, status, start_date, end_date";
 
 const VOLUNTEER_PUBLIC_COLUMNS =
   `${VOLUNTEER_COLUMNS}, email, phone, organization, contact_public`;
+
+const VOLUNTEER_LEGACY_COLUMNS =
+  "id, project_id, full_name, status, start_date, end_date";
 
 async function loadVolunteers(
   supabase: SupabaseClient,
@@ -32,15 +36,76 @@ async function loadVolunteers(
     .select(VOLUNTEER_COLUMNS)
     .in("project_id", projectIds);
 
-  if (error) return { volunteers: [] as Volunteer[], error: error.message };
-  return { volunteers: (data ?? []) as Volunteer[], error: null };
+  if (!error) {
+    return { volunteers: (data ?? []) as Volunteer[], error: null };
+  }
+
+  const legacy = await supabase
+    .from("volunteers")
+    .select(VOLUNTEER_LEGACY_COLUMNS)
+    .in("project_id", projectIds);
+
+  if (legacy.error) return { volunteers: [] as Volunteer[], error: legacy.error.message };
+  return { volunteers: (legacy.data ?? []) as Volunteer[], error: null };
+}
+
+async function loadReviews(supabase: SupabaseClient, projectIds: string[]) {
+  if (projectIds.length === 0) {
+    return { reviews: [] as ProjectReview[], error: null as string | null };
+  }
+
+  const { data, error } = await supabase
+    .from("project_reviews")
+    .select("id, project_id, user_id, rating, comment, created_at")
+    .in("project_id", projectIds)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    return { reviews: [] as ProjectReview[], error: error.message };
+  }
+
+  return { reviews: (data ?? []) as ProjectReview[], error: null };
+}
+
+function attachReviews(projects: Project[], reviews: ProjectReview[]) {
+  const byProject = new Map<string, ProjectReview[]>();
+  for (const review of reviews) {
+    const list = byProject.get(review.project_id) ?? [];
+    list.push(review);
+    byProject.set(review.project_id, list);
+  }
+
+  return projects.map((project) => {
+    const projectReviews = (byProject.get(project.id) ?? []).map((review) => ({
+      ...review,
+      reviewer_name:
+        project.volunteers?.find(
+          (volunteer) => volunteer.user_id === review.user_id || volunteer.id === review.user_id,
+        )?.full_name,
+    }));
+    const ratingCount = projectReviews.length;
+    const ratingAverage =
+      ratingCount === 0
+        ? null
+        : projectReviews.reduce((sum, review) => sum + review.rating, 0) / ratingCount;
+
+    return {
+      ...project,
+      reviews: projectReviews,
+      ratingAverage,
+      ratingCount,
+    };
+  });
 }
 
 function attachVolunteers(projects: Project[], volunteers: Volunteer[]) {
   const byProject = new Map<string, Volunteer[]>();
   for (const volunteer of volunteers) {
     const list = byProject.get(volunteer.project_id) ?? [];
-    list.push(volunteer);
+    list.push({
+      ...volunteer,
+      status: statusFromStay(volunteer.start_date, volunteer.end_date),
+    });
     byProject.set(volunteer.project_id, list);
   }
   return projects.map((project) => ({
@@ -68,8 +133,14 @@ export async function queryProjects(supabase: SupabaseClient): Promise<{
     projects.map((project) => project.id),
   );
 
+  const withVolunteers = attachVolunteers(projects, volunteers.volunteers);
+  const reviews = await loadReviews(
+    supabase,
+    projects.map((project) => project.id),
+  );
+
   return {
-    projects: attachVolunteers(projects, volunteers.volunteers),
+    projects: attachReviews(withVolunteers, reviews.reviews),
     error: volunteers.error,
   };
 }
@@ -103,6 +174,9 @@ export async function getProjectPoints(): Promise<{
       latitude: point.latitude,
       longitude: point.longitude,
       volunteers: [],
+      reviews: [],
+      ratingAverage: null,
+      ratingCount: 0,
     }),
   );
 
@@ -126,6 +200,7 @@ export async function queryProjectById(
 ): Promise<{
   project: Project | null;
   error: string | null;
+  reviewsError: string | null;
 }> {
   const { data, error } = await supabase
     .from("projects")
@@ -134,16 +209,22 @@ export async function queryProjectById(
     .maybeSingle();
 
   if (error) {
-    return { project: null, error: error.message };
+    return { project: null, error: error.message, reviewsError: null };
   }
 
   if (!data) {
-    return { project: null, error: null };
+    return { project: null, error: null, reviewsError: null };
   }
 
   const volunteers = await loadVolunteers(supabase, [id]);
-  const [project] = attachVolunteers([data as Project], volunteers.volunteers);
-  return { project, error: volunteers.error };
+  const [withVolunteers] = attachVolunteers([data as Project], volunteers.volunteers);
+  const reviews = await loadReviews(supabase, [id]);
+  const [project] = attachReviews([withVolunteers], reviews.reviews);
+  return {
+    project,
+    error: volunteers.error,
+    reviewsError: reviews.error,
+  };
 }
 
 export async function getProjectById(id: string): Promise<{

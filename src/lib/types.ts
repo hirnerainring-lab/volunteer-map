@@ -3,7 +3,7 @@ export type VolunteerStatus = "active" | "alumni";
 export type Volunteer = {
   id: string;
   project_id: string;
-  user_id: string | null;
+  user_id?: string | null;
   full_name: string;
   status: VolunteerStatus | string;
   start_date: string | null;
@@ -12,6 +12,16 @@ export type Volunteer = {
   phone?: string | null;
   organization?: string | null;
   contact_public?: boolean | null;
+};
+
+export type ProjectReview = {
+  id: string;
+  project_id: string;
+  user_id: string;
+  rating: number;
+  comment: string;
+  created_at: string;
+  reviewer_name?: string;
 };
 
 export type Project = {
@@ -25,6 +35,9 @@ export type Project = {
   longitude: number;
   created_at?: string;
   volunteers?: Volunteer[];
+  reviews?: ProjectReview[];
+  ratingAverage?: number | null;
+  ratingCount?: number;
 };
 
 export type Profile = {

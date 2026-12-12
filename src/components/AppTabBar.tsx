@@ -9,27 +9,38 @@ export function AppTabBar({
   labels,
 }: {
   locale: Locale;
-  labels: { map: string; project: string; profile: string; app: string; appNav: string };
+  labels: {
+    map: string;
+    project: string;
+    chat: string;
+    profile: string;
+    app: string;
+    appNav: string;
+  };
 }) {
   const pathname = stripLocale(usePathname());
   const tabs = [
     { href: "/", label: labels.map },
-    { href: "/projects/new", label: labels.project },
+    { href: "/projects", label: labels.project },
+    { href: "/messages", label: labels.chat },
     { href: "/profile", label: labels.profile },
     { href: "/app", label: labels.app },
   ];
 
   return (
     <nav
+      data-app-tabbar
       aria-label={labels.appNav}
       className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-4">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
         {tabs.map((tab) => {
           const active =
             tab.href === "/"
               ? pathname === "/"
-              : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+              : tab.href === "/projects"
+                ? pathname === "/projects" || pathname.startsWith("/projects/")
+                : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
           return (
             <li key={tab.href}>
               <Link

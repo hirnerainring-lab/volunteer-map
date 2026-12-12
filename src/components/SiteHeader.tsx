@@ -31,10 +31,16 @@ export function SiteHeader({
             {dict.nav.map}
           </Link>
           <Link
-            href={localePath(locale, "/projects/new")}
+            href={localePath(locale, "/projects")}
             className="hidden rounded-md px-2 py-1 text-slate-600 hover:text-slate-900 md:inline"
           >
-            {dict.nav.newProject}
+            {dict.nav.myProject}
+          </Link>
+          <Link
+            href={localePath(locale, "/messages")}
+            className="rounded-md px-2 py-1 text-slate-600 hover:text-slate-900"
+          >
+            {dict.nav.chat}
           </Link>
           <Link
             href={localePath(locale, "/app")}

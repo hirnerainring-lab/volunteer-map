@@ -2,6 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { statusFromStay } from "@/lib/dates";
 import { localePath } from "@/lib/i18n/config";
 import { dictionaryFor, localeFromRequest } from "@/lib/i18n/get-dictionary";
 import { createClient } from "@/lib/supabase/server";
@@ -13,9 +14,9 @@ export async function updateProfile(
   formData: FormData,
 ): Promise<ProfileState> {
   const fullName = String(formData.get("full_name") ?? "").trim();
-  const status = String(formData.get("status") ?? "active");
   const stayStart = String(formData.get("stay_start") ?? "").trim();
   const stayEnd = String(formData.get("stay_end") ?? "").trim();
+  const status = statusFromStay(stayStart, stayEnd);
   const phone = String(formData.get("phone") ?? "").trim();
   const contactEmail = String(formData.get("contact_email") ?? "").trim();
   const organization = String(formData.get("organization") ?? "").trim();
@@ -47,7 +48,7 @@ export async function updateProfile(
   const { error } = await supabase.auth.updateUser({
     data: {
       full_name: fullName,
-      status: status === "alumni" ? "alumni" : "active",
+      status,
       stay_start: stayStart,
       stay_end: stayEnd,
       phone,
@@ -61,30 +62,46 @@ export async function updateProfile(
     return { error: error.message };
   }
 
-  const volunteerUpdate: {
-    start_date?: string;
-    end_date?: string;
-    full_name: string;
-    status: string;
-    email?: string;
-    phone?: string | null;
-    organization?: string | null;
-    contact_public?: boolean;
-  } = {
+  const volunteerUpdate = {
     full_name: fullName,
-    status: status === "alumni" ? "alumni" : "active",
     email: publishContact ? contactEmail : "",
     phone: publishContact ? phone : null,
     organization: publishContact ? organization : null,
     contact_public: publishContact,
   };
-  if (stayStart) volunteerUpdate.start_date = stayStart;
-  if (stayEnd) volunteerUpdate.end_date = stayEnd;
 
-  const { error: volunteerError } = await supabase
+  const volunteerResult = await supabase
     .from("volunteers")
     .update(volunteerUpdate)
-    .eq("id", user.id);
+    .or(`user_id.eq.${user.id},id.eq.${user.id}`);
+
+  const volunteerError = volunteerResult.error
+    ? (
+        await supabase.from("volunteers").update(volunteerUpdate).eq("id", user.id)
+      ).error
+    : null;
+
+  if (!volunteerError) {
+    const memberships = await supabase
+      .from("volunteers")
+      .select("id, start_date, end_date")
+      .or(`user_id.eq.${user.id},id.eq.${user.id}`);
+    const rows = memberships.error
+      ? (
+          await supabase
+            .from("volunteers")
+            .select("id, start_date, end_date")
+            .eq("id", user.id)
+        ).data
+      : memberships.data;
+
+    for (const row of rows ?? []) {
+      await supabase
+        .from("volunteers")
+        .update({ status: statusFromStay(row.start_date, row.end_date) })
+        .eq("id", row.id);
+    }
+  }
 
   if (volunteerError) {
     if (volunteerError.message.includes("column") || volunteerError.message.includes("schema cache")) {

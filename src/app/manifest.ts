@@ -43,9 +43,9 @@ export default function manifest(): MetadataRoute.Manifest {
         icons: [{ src: "/icon-192.png", sizes: "192x192" }],
       },
       {
-        name: "Neues Projekt",
+        name: "Projekt",
         short_name: "Projekt",
-        url: "/projects/new",
+        url: "/projects",
         icons: [{ src: "/icon-192.png", sizes: "192x192" }],
       },
     ],

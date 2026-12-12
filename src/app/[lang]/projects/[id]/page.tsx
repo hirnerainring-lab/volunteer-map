@@ -2,7 +2,14 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JoinProjectForm } from "@/components/JoinProjectForm";
-import { applyOwnStay, formatStay } from "@/lib/dates";
+import { StartChatForm } from "@/components/StartChatForm";
+import { volunteerAccountId } from "@/lib/chat";
+import { LeaveProjectForm } from "@/components/LeaveProjectForm";
+import { ReviewForm } from "@/components/ReviewForm";
+import { ReviewList } from "@/components/ReviewList";
+import { formatStay } from "@/lib/dates";
+import { StayPeriodForm } from "@/components/StayPeriodForm";
+import { translateCategory } from "@/lib/categories";
 import { localePath } from "@/lib/i18n/config";
 import { hasLocale, type Locale } from "@/lib/i18n/config";
 import { dictionaryFor } from "@/lib/i18n/get-dictionary";
@@ -66,14 +73,9 @@ async function ProjectDetail({
   }
 
   const loaded = await queryProjectById(supabase, id);
-  const stayStart =
-    typeof user?.user_metadata?.stay_start === "string" ? user.user_metadata.stay_start : "";
-  const stayEnd =
-    typeof user?.user_metadata?.stay_end === "string" ? user.user_metadata.stay_end : "";
-  const project = loaded.project
-    ? applyOwnStay([loaded.project], user.id, stayStart, stayEnd)[0]
-    : loaded.project;
+  const project = loaded.project;
   const error = loaded.error;
+  const reviewsError = loaded.reviewsError;
 
   if (error) {
     return (
@@ -96,7 +98,7 @@ async function ProjectDetail({
       </p>
       <header className="space-y-2">
         <span className="inline-block rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wider text-emerald-700">
-          {project.category || dict.project.fallbackCategory}
+          {translateCategory(project.category, locale) || dict.project.fallbackCategory}
         </span>
         <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
           {project.title}
@@ -124,13 +126,27 @@ async function ProjectDetail({
               const stay = formatStay(v.start_date, v.end_date, locale, dict.map);
               return (
                 <li key={v.id} className="py-3 text-sm">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-medium text-slate-800">{v.full_name}</span>
-                    <span className="text-slate-500">
-                      {v.status === "active" ? dict.map.active : dict.map.alumni}
-                      {stay ? ` · ${stay}` : ""}
-                    </span>
-                  </div>
+                  {volunteerAccountId(v) !== user.id ? (
+                    <StartChatForm
+                      recipientId={volunteerAccountId(v)}
+                      locale={locale}
+                      label={`${dict.chat.write}: ${v.full_name}`}
+                    >
+                      <span className="font-medium text-slate-800">{v.full_name}</span>
+                      <span className="text-slate-500">
+                        {v.status === "active" ? dict.map.active : dict.map.alumni}
+                        {stay ? ` · ${stay}` : ""}
+                      </span>
+                    </StartChatForm>
+                  ) : (
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-medium text-slate-800">{v.full_name}</span>
+                      <span className="text-slate-500">
+                        {v.status === "active" ? dict.map.active : dict.map.alumni}
+                        {stay ? ` · ${stay}` : ""}
+                      </span>
+                    </div>
+                  )}
                   {v.contact_public ? (
                     <div className="mt-1 space-y-0.5 text-slate-600">
                       {v.organization ? (
@@ -160,7 +176,43 @@ async function ProjectDetail({
         ) : (
           <p className="text-sm text-slate-500">{dict.project.empty}</p>
         )}
-        <JoinSection projectId={project.id} locale={locale} />
+        <JoinSection
+          projectId={project.id}
+          projectTitle={project.title}
+          place={[project.city_or_region, project.country].filter(Boolean).join(", ")}
+          locale={locale}
+        />
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 className="text-lg font-semibold">{dict.project.reviews}</h2>
+        {project.ratingCount ? (
+          <p className="mt-1 text-sm text-slate-600">
+            {dict.project.reviewAverage}: {project.ratingAverage?.toFixed(1)} ·{" "}
+            {project.ratingCount}{" "}
+            {project.ratingCount === 1 ? dict.project.reviewCountOne : dict.project.reviewCount}
+          </p>
+        ) : null}
+        {reviewsError ? (
+          <p className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            {dict.project.reviewSql}
+          </p>
+        ) : (
+          <div className="mt-3">
+            <ReviewList reviews={project.reviews ?? []} locale={locale} dict={dict.project} />
+          </div>
+        )}
+        <ReviewSection
+          projectId={project.id}
+          locale={locale}
+          existing={
+            (project.reviews ?? []).find((review) => review.user_id === user.id) ?? null
+          }
+          canReview={(project.volunteers ?? []).some(
+            (volunteer) => volunteer.user_id === user.id || volunteer.id === user.id,
+          )}
+          unavailable={Boolean(reviewsError)}
+        />
       </section>
     </article>
   );
@@ -168,9 +220,13 @@ async function ProjectDetail({
 
 async function JoinSection({
   projectId,
+  projectTitle,
+  place,
   locale,
 }: {
   projectId: string;
+  projectTitle: string;
+  place: string;
   locale: Locale;
 }) {
   const dict = dictionaryFor(locale);
@@ -190,18 +246,123 @@ async function JoinSection({
     );
   }
 
-  const { data: existing } = await supabase
-    .from("volunteers")
-    .select("id")
-    .eq("id", user.id)
-    .eq("project_id", projectId)
-    .maybeSingle();
+  const memberships = await loadOwnMemberships(supabase, user.id);
+  const existing = memberships.find((membership) => membership.project_id === projectId);
 
   if (existing) {
     return (
-      <p className="mt-4 text-sm text-emerald-800">{dict.project.alreadyJoined}</p>
+      <div className="mt-4 space-y-4">
+        <LeaveProjectForm projectId={projectId} locale={locale} dict={dict.project} />
+        <StayPeriodForm
+          projectId={projectId}
+          locale={locale}
+          dict={dict.project}
+          stayStart={existing.start_date ?? ""}
+          stayEnd={existing.end_date ?? ""}
+        />
+      </div>
     );
   }
 
-  return <JoinProjectForm projectId={projectId} locale={locale} dict={dict.project} />;
+  const otherProjectIds = memberships
+    .map((membership) => membership.project_id)
+    .filter((id) => id !== projectId);
+  let currentProject = "";
+  if (otherProjectIds.length > 0) {
+    const { data: current } = await supabase
+      .from("projects")
+      .select("title")
+      .in("id", otherProjectIds);
+    currentProject = (current ?? []).map((project) => project.title).filter(Boolean).join(", ");
+  }
+
+  const fullName =
+    (typeof user.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
+    user.email?.split("@")[0] ||
+    dict.project.volunteerFallback;
+  const stayStart =
+    typeof user.user_metadata?.stay_start === "string" ? user.user_metadata.stay_start : "";
+  const stayEnd =
+    typeof user.user_metadata?.stay_end === "string" ? user.user_metadata.stay_end : "";
+
+  return (
+    <JoinProjectForm
+      projectId={projectId}
+      locale={locale}
+      dict={dict.project}
+      projectTitle={projectTitle}
+      place={place}
+      fullName={fullName}
+      activeLabel={dict.map.active}
+      alumniLabel={dict.map.alumni}
+      stayStart={stayStart}
+      stayEnd={stayEnd}
+      contactPublic={user.user_metadata?.publish_contact === true}
+      currentProject={currentProject}
+    />
+  );
+}
+
+async function loadOwnMemberships(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+) {
+  const withUser = await supabase
+    .from("volunteers")
+    .select("id, project_id, user_id, start_date, end_date")
+    .or(`user_id.eq.${userId},id.eq.${userId}`);
+
+  if (!withUser.error) {
+    return (withUser.data ?? []) as Array<{
+      id: string;
+      project_id: string;
+      user_id: string | null;
+      start_date: string | null;
+      end_date: string | null;
+    }>;
+  }
+
+  const legacy = await supabase
+    .from("volunteers")
+    .select("id, project_id, start_date, end_date")
+    .eq("id", userId);
+
+  return ((legacy.data ?? []) as Array<{
+    id: string;
+    project_id: string;
+    start_date: string | null;
+    end_date: string | null;
+  }>).map((membership) => ({ ...membership, user_id: null }));
+}
+
+async function ReviewSection({
+  projectId,
+  locale,
+  existing,
+  canReview,
+  unavailable,
+}: {
+  projectId: string;
+  locale: Locale;
+  existing: { id: string; project_id: string; user_id: string; rating: number; comment: string; created_at: string } | null;
+  canReview: boolean;
+  unavailable: boolean;
+}) {
+  const dict = dictionaryFor(locale);
+  if (unavailable) return null;
+  if (!canReview) {
+    return <p className="mt-4 text-sm text-slate-600">{dict.project.reviewNeedJoin}</p>;
+  }
+
+  return (
+    <div className="mt-4 border-t border-slate-100 pt-4">
+      <h3 className="mb-3 text-sm font-semibold text-slate-800">{dict.project.yourReview}</h3>
+      <ReviewForm
+        projectId={projectId}
+        locale={locale}
+        dict={dict.project}
+        existing={existing}
+      />
+    </div>
+  );
 }
